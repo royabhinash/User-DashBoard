@@ -1,0 +1,169 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>User Dashboard</h1>
+    <button class="btn-add-user" (click)="openAddUserModal()">
+      <span>+</span> Add User
+    </button>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div *ngIf="isLoading" class="loading-indicator">
+    <div class="spinner"></div>
+    <p>Loading users...</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section" *ngIf="!isLoading">
+    <div class="filter-group">
+      <input
+        type="text"
+        class="filter-input"
+        placeholder="Search by name or email..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="applyFilters()"
+      />
+    </div>
+    <div class="filter-group">
+      <select
+        class="filter-select"
+        [(ngModel)]="selectedRole"
+        (ngModelChange)="applyFilters()"
+      >
+        <option value="All">All Roles</option>
+        <option value="Admin">Admin</option>
+        <option value="Editor">Editor</option>
+        <option value="Viewer">Viewer</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="dashboard-content" *ngIf="!isLoading">
+    <!-- Chart Section -->
+    <div class="chart-section">
+      <h2>Role Distribution</h2>
+      <div class="chart-container">
+        <canvas #chartCanvas></canvas>
+      </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="table-section">
+      <h2>Users List</h2>
+      <div class="table-container">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of paginatedUsers">
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="role-badge" [class]="'role-' + user.role.toLowerCase()">
+                  {{ user.role }}
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="paginatedUsers.length === 0">
+              <td colspan="3" class="no-data">No users found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div class="pagination-wrapper" *ngIf="filteredUsers.length > 0">
+        <!-- Pagination Info -->
+        <div class="pagination-info">
+          <span class="info-text">
+            Showing <strong>{{ startIndex }}</strong> to <strong>{{ endIndex }}</strong> of <strong>{{ totalUsers }}</strong> users
+          </span>
+          <div class="page-size-selector">
+            <label for="pageSize">Items per page:</label>
+            <select
+              id="pageSize"
+              class="page-size-select"
+              [ngModel]="itemsPerPage"
+              (ngModelChange)="itemsPerPage = $event; onPageSizeChange()"
+            >
+              <option *ngFor="let size of pageSizeOptions" [value]="size">
+                {{ size }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination" *ngIf="totalPages > 1">
+          <button
+            class="page-btn page-nav-btn"
+            [disabled]="currentPage === 1"
+            (click)="firstPage()"
+            title="First page"
+          >
+            <span class="page-icon">««</span>
+          </button>
+          <button
+            class="page-btn page-nav-btn"
+            [disabled]="currentPage === 1"
+            (click)="previousPage()"
+            title="Previous page"
+          >
+            <span class="page-icon">‹</span>
+            <span class="page-text">Previous</span>
+          </button>
+          
+          <div class="page-numbers">
+            <button
+              *ngFor="let page of pageNumbers"
+              class="page-number"
+              [class.active]="currentPage === page"
+              [class.ellipsis]="page === '...'"
+              [disabled]="page === '...'"
+              (click)="handlePageClick(page)"
+              [title]="page === '...' ? '' : 'Go to page ' + page"
+            >
+              {{ page }}
+            </button>
+          </div>
+          
+          <button
+            class="page-btn page-nav-btn"
+            [disabled]="currentPage === totalPages"
+            (click)="nextPage()"
+            title="Next page"
+          >
+            <span class="page-text">Next</span>
+            <span class="page-icon">›</span>
+          </button>
+          <button
+            class="page-btn page-nav-btn"
+            [disabled]="currentPage === totalPages"
+            (click)="lastPage()"
+            title="Last page"
+          >
+            <span class="page-icon">»»</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- No Results Message -->
+      <div class="no-results" *ngIf="filteredUsers.length === 0 && !isLoading">
+        <p>No users found matching your criteria.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div #modalContainer></div>
+    </div>
+  </div>
+</div>
+
