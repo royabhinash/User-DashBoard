@@ -46,7 +46,6 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   ngAfterViewInit(): void {
-    // Lazy load Chart.js
     this.loadChartLibrary();
   }
 
@@ -74,7 +73,6 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
     if (this.chartLoaded) return;
     
     try {
-      // Dynamically import Chart.js
       const chartModule = await import('chart.js');
       const { Chart, registerables } = chartModule;
       Chart.register(...registerables);
@@ -156,19 +154,16 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   async openAddUserModal(): Promise<void> {
-    // Close any existing modal first
     if (this.userFormComponentRef) {
       this.closeModal();
       await new Promise(resolve => setTimeout(resolve, 50));
     }
     
     this.showModal = true;
-    this.cdr.detectChanges(); // Force change detection to render the modal
+    this.cdr.detectChanges(); 
     
-    // Wait for Angular to update the view and render the modal
     await new Promise(resolve => setTimeout(resolve, 50));
     
-    // Check if modalContainer is available, retry if needed
     let retries = 0;
     const maxRetries = 10;
     while (!this.modalContainer && retries < maxRetries) {
@@ -177,10 +172,8 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
       retries++;
     }
     
-    // Lazy load UserFormComponent
     if (this.modalContainer) {
       try {
-        // Destroy existing component if any
         if (this.userFormComponentRef) {
           this.userFormComponentRef.destroy();
           this.userFormComponentRef = null;
@@ -189,7 +182,6 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
         const { UserFormComponent } = await import('../user-form/user-form.component');
         this.userFormComponentRef = this.modalContainer.createComponent(UserFormComponent);
         
-        // Subscribe to events
         this.userFormComponentRef.instance.userAdded.subscribe((user: Omit<User, 'id'>) => {
           this.onUserAdded(user);
         });
@@ -198,7 +190,7 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
           this.closeModal();
         });
         
-        this.cdr.detectChanges(); // Update view after component creation
+        this.cdr.detectChanges(); 
       } catch (error) {
         console.error('Error loading UserFormComponent:', error);
         this.showModal = false;
@@ -227,7 +219,6 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
   applyFilters(): void {
     let filtered = [...this.users];
 
-    // Apply search filter
     if (this.searchTerm.trim()) {
       const term = this.searchTerm.toLowerCase();
       filtered = filtered.filter(user =>
@@ -236,7 +227,6 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
       );
     }
 
-    // Apply role filter
     if (this.selectedRole !== 'All') {
       filtered = filtered.filter(user => user.role === this.selectedRole);
     }
@@ -249,7 +239,6 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
   private calculateTotalPages(): void {
     this.totalPages = Math.ceil(this.filteredUsers.length / this.itemsPerPage);
     if (this.totalPages === 0) this.totalPages = 1;
-    // Reset to page 1 if current page is beyond total pages
     if (this.currentPage > this.totalPages) {
       this.currentPage = 1;
     }
@@ -320,28 +309,23 @@ export class UserDashboardComponent implements OnInit, OnDestroy, AfterViewInit 
     const maxVisiblePages = 7;
     
     if (this.totalPages <= maxVisiblePages) {
-      // Show all pages if total pages is less than max
       for (let i = 1; i <= this.totalPages; i++) {
         pages.push(i);
       }
     } else {
-      // Show smart pagination with ellipsis
       if (this.currentPage <= 4) {
-        // Show first pages + ellipsis + last page
         for (let i = 1; i <= 5; i++) {
           pages.push(i);
         }
         pages.push('...');
         pages.push(this.totalPages);
       } else if (this.currentPage >= this.totalPages - 3) {
-        // Show first page + ellipsis + last pages
         pages.push(1);
         pages.push('...');
         for (let i = this.totalPages - 4; i <= this.totalPages; i++) {
           pages.push(i);
         }
       } else {
-        // Show first page + ellipsis + current range + ellipsis + last page
         pages.push(1);
         pages.push('...');
         for (let i = this.currentPage - 1; i <= this.currentPage + 1; i++) {

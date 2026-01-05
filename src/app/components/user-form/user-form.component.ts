@@ -42,7 +42,6 @@ export class UserFormComponent {
     if (this.userForm.valid && !this.isSubmitting) {
       this.isSubmitting = true;
       
-      // Simulate async operation
       setTimeout(() => {
         const userData: Omit<User, 'id'> = {
           name: this.userForm.value.name.trim(),
@@ -55,7 +54,6 @@ export class UserFormComponent {
         this.isSubmitting = false;
       }, 300);
     } else {
-      // Mark all fields as touched to show validation errors
       Object.keys(this.userForm.controls).forEach(key => {
         this.userForm.get(key)?.markAsTouched();
       });

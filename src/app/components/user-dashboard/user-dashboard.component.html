@@ -6,13 +6,11 @@
     </button>
   </div>
 
-  <!-- Loading Indicator -->
   <div *ngIf="isLoading" class="loading-indicator">
     <div class="spinner"></div>
     <p>Loading users...</p>
   </div>
 
-  <!-- Filters -->
   <div class="filters-section" *ngIf="!isLoading">
     <div class="filter-group">
       <input
@@ -37,9 +35,7 @@
     </div>
   </div>
 
-  <!-- Main Content -->
   <div class="dashboard-content" *ngIf="!isLoading">
-    <!-- Chart Section -->
     <div class="chart-section">
       <h2>Role Distribution</h2>
       <div class="chart-container">
@@ -47,7 +43,6 @@
       </div>
     </div>
 
-    <!-- Table Section -->
     <div class="table-section">
       <h2>Users List</h2>
       <div class="table-container">
@@ -76,9 +71,7 @@
         </table>
       </div>
 
-      <!-- Pagination Controls -->
       <div class="pagination-wrapper" *ngIf="filteredUsers.length > 0">
-        <!-- Pagination Info -->
         <div class="pagination-info">
           <span class="info-text">
             Showing <strong>{{ startIndex }}</strong> to <strong>{{ endIndex }}</strong> of <strong>{{ totalUsers }}</strong> users
@@ -98,7 +91,6 @@
           </div>
         </div>
 
-        <!-- Pagination Controls -->
         <div class="pagination" *ngIf="totalPages > 1">
           <button
             class="page-btn page-nav-btn"
@@ -152,14 +144,12 @@
         </div>
       </div>
       
-      <!-- No Results Message -->
       <div class="no-results" *ngIf="filteredUsers.length === 0 && !isLoading">
         <p>No users found matching your criteria.</p>
       </div>
     </div>
   </div>
 
-  <!-- Modal -->
   <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
     <div class="modal-content" (click)="$event.stopPropagation()">
       <div #modalContainer></div>

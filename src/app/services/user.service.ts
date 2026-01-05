@@ -10,7 +10,6 @@ export class UserService {
   public users$: Observable<User[]> = this.usersSubject.asObservable();
 
   constructor() {
-    // Initialize with some sample data
     const initialUsers: User[] = [
       { id: '1', name: 'John Doe', email: 'john.doe@example.com', role: 'Admin' },
       { id: '2', name: 'Jane Smith', email: 'jane.smith@example.com', role: 'Editor' },
